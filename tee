@@ -1,0 +1,74 @@
+import { useState } from "react";
+
+export default function AIProjectComponent() {
+    const [topic, setTopic] = useState("");
+    const [data, setData] = useState(null);
+    const [loading, setLoading] = useState(false);
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setLoading(true);
+        setData(null);
+
+        try {
+            const response = await fetch("/api/generate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ topic }),
+            });
+
+            const result = await response.json();
+            setData(result); // This matches your exact schema
+        } catch (error) {
+            console.error("Frontend fetching error:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <div style={{ padding: "20px", maxWidth: "600px", margin: "auto" }}>
+            <form onSubmit={handleSubmit}>
+                <input
+                    type="text"
+                    value={topic}
+                    onChange={(e) => setTopic(e.target.value)}
+                    placeholder="Enter a topic (e.g., Geometry Shapes)"
+                    style={{ padding: "10px", width: "70%", marginRight: "10px" }}
+                />
+                <button type="submit" disabled={loading} style={{ padding: "10px 20px" }}>
+                    {loading ? "Generating..." : "Generate AI Content"}
+                </button>
+            </form>
+
+            {/* Render the JSON structure on your UI */}
+            {data && (
+                <div style={{ marginTop: "30px" }}>
+                    <h2>Reading Passage</h2>
+                    <p>{data.text}</p>
+
+                    <h2>Vocabulary Words</h2>
+                    <ul>
+                        {data.vocabulary.map((item, index) => (
+                            <li key={index}>
+                                <strong>{item.word}:</strong> {item.definition}
+                            </li>
+                        ))}
+                    </ul>
+
+                    <h2>Practice Quiz</h2>
+                    {data.questions.map((q, qIdx) => (
+                        <div key={qIdx} style={{ marginBottom: "15px" }}>
+                            <p><strong>Q{qIdx + 1}: {q.question}</strong></p>
+                            {q.options.map((opt, optIdx) => (
+                                <label key={optIdx} style={{ display: "block", margin: "4px 0" }}>
+                                    <input type="radio" name={`question-${qIdx}`} value={opt} /> {opt}
+                                </label>
+                            ))}
+                        </div>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}

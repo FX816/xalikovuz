@@ -1,0 +1,2 @@
+# mn initgit add README.mdgit commit -m first commitgit branch -M maingit remote add origin https://github.com/FX816/mn.gitgit push -u origin main
+# mn initgit add README.mdgit commit -m first commitgit branch -M maingit remote add origin https://github.com/FX816/mn.gitgit push -u origin main
